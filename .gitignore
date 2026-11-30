@@ -1,0 +1,4 @@
+# Capturas: se guardan en informe/ y se suben al repositorio si se desea
+__pycache__/
+*.pyc
+.kube/

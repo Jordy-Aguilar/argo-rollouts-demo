@@ -1,0 +1,72 @@
+# Estrategia BLUE-GREEN con Argo Rollouts.
+# - La versión activa (azul/verde) la recibe demo-bluegreen-active.
+# - La versión nueva se despliega completa en demo-bluegreen-preview para validarla
+#   antes de que reciba tráfico real.
+# - autoPromotionEnabled: false -> la promoción es MANUAL (kubectl argo rollouts promote).
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: demo-bluegreen
+  namespace: rollouts-demo
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 120
+  selector:
+    matchLabels:
+      app: demo-bluegreen
+  template:
+    metadata:
+      labels:
+        app: demo-bluegreen
+    spec:
+      containers:
+        - name: app
+          # Cambiar entre demo-app:v1 y demo-app:v2
+          image: demo-app:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 96Mi
+  strategy:
+    blueGreen:
+      activeService: demo-bluegreen-active
+      previewService: demo-bluegreen-preview
+      autoPromotionEnabled: false
+      scaleDownDelaySeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-bluegreen-active
+  namespace: rollouts-demo
+spec:
+  selector:
+    app: demo-bluegreen
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-bluegreen-preview
+  namespace: rollouts-demo
+spec:
+  selector:
+    app: demo-bluegreen
+  ports:
+    - port: 80
+      targetPort: 8080

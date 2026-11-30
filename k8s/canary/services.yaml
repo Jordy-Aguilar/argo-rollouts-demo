@@ -1,0 +1,39 @@
+# Servicios de la estrategia Canary.
+# demo-canary-svc : entrada general; reparte peticiones entre estable y canary (por nº de pods).
+# demo-canary-stable : Argo lo apunta solo a los pods de la versión estable.
+# demo-canary-canary : Argo lo apunta solo a los pods de la versión nueva (para validarla a mano).
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-canary-svc
+  namespace: rollouts-demo
+spec:
+  selector:
+    app: demo-canary
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-canary-stable
+  namespace: rollouts-demo
+spec:
+  selector:
+    app: demo-canary
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-canary-canary
+  namespace: rollouts-demo
+spec:
+  selector:
+    app: demo-canary
+  ports:
+    - port: 80
+      targetPort: 8080
