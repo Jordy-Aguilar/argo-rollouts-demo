@@ -9,7 +9,8 @@ kind create cluster --config kind-config.yaml
 
 Write-Host "== 2. Instalar Argo Rollouts controller" -ForegroundColor Cyan
 kubectl create namespace argo-rollouts
-kubectl apply -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
+# --server-side es necesario: los CRD de Argo superan el límite de anotaciones de apply normal
+kubectl apply --server-side --force-conflicts -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
 kubectl -n argo-rollouts rollout status deployment/argo-rollouts --timeout=180s
 
 Write-Host "== 3. Construir imágenes v1, v2 y v2-fallo (versión defectuosa simulada)" -ForegroundColor Cyan
