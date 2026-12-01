@@ -60,7 +60,7 @@ strategy:
     activeService: demo-bluegreen-active
     previewService: demo-bluegreen-preview
     autoPromotionEnabled: false
-    scaleDownDelaySeconds: 60
+    scaleDownDelaySeconds: 300
 ```
 
 ## 5. Procedimiento y evidencias
@@ -107,13 +107,13 @@ Se creó el clúster kind, se instaló el controlador de Argo Rollouts y se cons
 📸 **Captura 10.** Rollout en `Degraded` (`ProgressDeadlineExceeded`) y pod canary `0/1 Ready`.  
 ![Captura 10](10-fallo-degraded.png)
 
-📸 **Captura 11.** Peticiones durante el fallo: el servicio estable sigue respondiendo v1.  
+📸 **Captura 11.** Peticiones durante el fallo: el servicio estable sigue respondiendo v2.  
 ![Captura 11](11-trafico-durante-fallo.png)
 
-📸 **Captura 12.** Tras `abort` + `undo`: rollout `Healthy` con `demo-app:v1`.  
+📸 **Captura 12.** Tras `abort` + `undo`: rollout `Healthy` con `demo-app:v2` (última versión buena).  
 ![Captura 12](12-rollback-canary.png)
 
-📸 **Captura 13.** Historial de revisiones y tráfico 100 % v1 tras el rollback.  
+📸 **Captura 13.** Historial de revisiones y tráfico 100 % v2 tras el rollback.  
 ![Captura 13](13-historial-revisiones.png)
 
 ### 5.6 Blue-Green
@@ -138,7 +138,7 @@ Se creó el clúster kind, se instaló el controlador de Argo Rollouts y se cons
 - [ ] Canary avanza 20 → 40 → 60 → 80 → 100 % con las pausas configuradas.
 - [ ] La promoción del escalón 20 % solo ocurre de forma manual.
 - [ ] La versión defectuosa (`v2-fallo`) no recibe tráfico de usuarios y el rollout queda `Degraded`.
-- [ ] El rollback restablece v1 como versión activa.
+- [ ] El rollback restablece v2 (última versión buena) como versión activa, y v2-fallo deja de existir en el rollout.
 - [ ] Blue-green: preview validada antes de promover; rollback instantáneo.
 
 Completar con las observaciones reales de la ejecución.

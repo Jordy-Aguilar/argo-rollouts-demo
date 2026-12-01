@@ -146,7 +146,7 @@ Ahora desplegamos una versión defectuosa (`v2-fallo`):
 kubectl argo rollouts set image demo-canary app=demo-app:v2-fallo -n rollouts-demo
 ```
 
-El pod canary no supera la readiness probe. El rollout se queda atascado en el escalón inicial, y tras 120 s (`progressDeadlineSeconds`) pasa a `Degraded`. Mientras tanto, **el servicio estable sigue sirviendo v1**:
+El pod canary no supera la readiness probe. El rollout se queda atascado en el escalón inicial, y tras 120 s (`progressDeadlineSeconds`) pasa a `Degraded`. Mientras tanto, **el servicio estable sigue sirviendo v2** (la última versión promocionada):
 
 ```powershell
 kubectl argo rollouts get rollout demo-canary -n rollouts-demo
@@ -155,7 +155,7 @@ kubectl -n rollouts-demo get pods -o wide
 ```
 
 📸 **CAPTURA 10** — `get rollout` con el rollout en `Degraded` / `ProgressDeadlineExceeded` y pod canary en `0/1 Ready` (fallo detectado).
-📸 **CAPTURA 11** — Salida de `probar-trafico.ps1` mostrando que los usuarios siguen recibiendo v1 (ERROR no debería aparecer en los pods estables).
+📸 **CAPTURA 11** — Salida de `probar-trafico.ps1` mostrando que los usuarios siguen recibiendo v2 (ERROR no debería aparecer en los pods estables).
 
 Ejecutar el rollback:
 
@@ -165,7 +165,7 @@ kubectl argo rollouts undo demo-canary -n rollouts-demo
 ```
 
 - `abort`: detiene el despliegue y devuelve todo el tráfico a la versión estable.
-- `undo`: vuelve a la revisión anterior (v1) en la especificación del rollout.
+- `undo`: vuelve a la revisión anterior en la especificación del rollout. La revisión anterior al fallo es **v2** (promocionada en el paso 4), así que el rollback deja v2 como versión activa.
 
 Verificación:
 
@@ -175,8 +175,8 @@ kubectl -n rollouts-demo get rollout demo-canary -o jsonpath="{.spec.template.sp
 .\scripts\probar-trafico.ps1 -Peticiones 20
 ```
 
-📸 **CAPTURA 12** — `get rollout` tras el rollback: `Healthy`, imagen `demo-app:v1`, sin pods `v2-fallo`.
-📸 **CAPTURA 13** — Historial de revisiones (`kubectl argo rollouts status` / `get rollout` con ReplicaSets) y `probar-trafico.ps1` con 100 % v1.
+📸 **CAPTURA 12** — `get rollout` tras el rollback: `Healthy`, imagen `demo-app:v2`, sin pods `v2-fallo`.
+📸 **CAPTURA 13** — Historial de revisiones (`kubectl argo rollouts status` / `get rollout` con ReplicaSets) y `probar-trafico.ps1` con 100 % v2.
 
 ## Paso 6 — Estrategia Blue-Green
 
@@ -213,7 +213,7 @@ kubectl argo rollouts promote demo-bluegreen -n rollouts-demo
 
 📸 **CAPTURA 17** — Tras promover: `active` apunta a v2 y `localhost:8083` muestra **verde v2**.
 
-Rollback instantáneo blue-green (dentro de `scaleDownDelaySeconds: 60`, la versión anterior sigue disponible):
+Rollback instantáneo blue-green (dentro de `scaleDownDelaySeconds: 300`, la versión anterior sigue disponible):
 
 ```powershell
 kubectl argo rollouts undo demo-bluegreen -n rollouts-demo

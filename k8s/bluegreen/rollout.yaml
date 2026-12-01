@@ -45,7 +45,7 @@ spec:
       activeService: demo-bluegreen-active
       previewService: demo-bluegreen-preview
       autoPromotionEnabled: false
-      scaleDownDelaySeconds: 60
+      scaleDownDelaySeconds: 300
 ---
 apiVersion: v1
 kind: Service
